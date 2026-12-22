@@ -13,5 +13,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "DarkMora"
+rootProject.name = "Animem"
 include(":app")

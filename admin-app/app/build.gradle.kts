@@ -5,11 +5,11 @@ plugins {
 }
 
 android {
-    namespace = "uz.darkmora.admin"
+    namespace = "uz.animem.admin"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "uz.darkmora.admin"
+        applicationId = "uz.animem.admin"
         minSdk = 24
         targetSdk = 35
         versionCode = 6
@@ -18,12 +18,12 @@ android {
 
     signingConfigs {
         create("release") {
-            val ksPath = System.getenv("DARKMORA_STORE_FILE") ?: "darkmora-admin.jks"
+            val ksPath = System.getenv("DARKMORA_STORE_FILE") ?: "animem-admin.jks"
             val ksFile = file(ksPath)
             if (ksFile.exists() && !System.getenv("DARKMORA_STORE_PASSWORD").isNullOrBlank()) {
                 storeFile = ksFile
                 storePassword = System.getenv("DARKMORA_STORE_PASSWORD")
-                keyAlias = System.getenv("DARKMORA_KEY_ALIAS") ?: "darkmora"
+                keyAlias = System.getenv("DARKMORA_KEY_ALIAS") ?: "animem"
                 keyPassword = System.getenv("DARKMORA_KEY_PASSWORD") ?: System.getenv("DARKMORA_STORE_PASSWORD")
                 enableV1Signing = true
                 enableV2Signing = true

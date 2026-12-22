@@ -12,31 +12,31 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
     <application
-        android:name=".DarkmoraApplication"
+        android:name=".AnimemApplication"
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher"
         android:supportsRtl="true"
         android:usesCleartextTraffic="false"
-        android:theme="@style/Theme.DarkMora">
+        android:theme="@style/Theme.Animem">
         <activity
             android:name=".MainActivity"
             android:exported="true"
             android:supportsPictureInPicture="true"
             android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|smallestScreenSize|uiMode"
-            android:theme="@style/Theme.DarkMora">
+            android:theme="@style/Theme.Animem">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
-            <!-- Deep linking for darkmora.uz/anime/* -->
+            <!-- Deep linking for animem.uz/anime/* -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="darkmora.uz" android:pathPrefix="/anime/" />
+                <data android:scheme="https" android:host="animem.uz" android:pathPrefix="/anime/" />
             </intent-filter>
         </activity>
 

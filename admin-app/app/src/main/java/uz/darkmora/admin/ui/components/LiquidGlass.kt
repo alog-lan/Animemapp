@@ -1,4 +1,4 @@
-package uz.darkmora.admin.ui.components
+package uz.animem.admin.ui.components
 
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
@@ -39,8 +39,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.lerp
 import kotlinx.coroutines.delay
-import uz.darkmora.admin.R
-import uz.darkmora.admin.ui.theme.*
+import uz.animem.admin.R
+import uz.animem.admin.ui.theme.*
 import kotlin.math.PI
 import kotlin.math.atan2
 import kotlin.math.cos
@@ -582,8 +582,8 @@ fun AdminIntroOverlay(
                         contentAlignment = Alignment.Center
                     ) {
                         Image(
-                            painter = painterResource(id = R.drawable.darkmora_logo),
-                            contentDescription = "DarkMora Admin",
+                            painter = painterResource(id = R.drawable.animem_logo),
+                            contentDescription = "Animem Admin",
                             contentScale = ContentScale.Crop,
                             modifier = Modifier.fillMaxSize()
                         )

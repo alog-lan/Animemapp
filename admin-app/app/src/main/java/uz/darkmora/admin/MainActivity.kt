@@ -1,4 +1,4 @@
-package uz.darkmora.admin
+package uz.animem.admin
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -17,13 +17,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.core.view.WindowCompat
-import uz.darkmora.admin.data.AdminSessionManager
-import uz.darkmora.admin.network.AdminApi
-import uz.darkmora.admin.ui.components.AdminIntroOverlay
-import uz.darkmora.admin.ui.components.LiquidAuroraBackground
-import uz.darkmora.admin.ui.screens.AdminLoginScreen
-import uz.darkmora.admin.ui.screens.AdminMainScreen
-import uz.darkmora.admin.ui.theme.DarkMoraAdminTheme
+import uz.animem.admin.data.AdminSessionManager
+import uz.animem.admin.network.AdminApi
+import uz.animem.admin.ui.components.AdminIntroOverlay
+import uz.animem.admin.ui.components.LiquidAuroraBackground
+import uz.animem.admin.ui.screens.AdminLoginScreen
+import uz.animem.admin.ui.screens.AdminMainScreen
+import uz.animem.admin.ui.theme.AnimemAdminTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -32,7 +32,7 @@ class MainActivity : ComponentActivity() {
         val session = AdminSessionManager(this)
 
         setContent {
-            DarkMoraAdminTheme {
+            AnimemAdminTheme {
                 var token by remember { mutableStateOf(session.getToken()) }
                 var label by remember { mutableStateOf(session.getLabel()) }
                 var checking by remember { mutableStateOf(token != null) }

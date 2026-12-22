@@ -1,4 +1,4 @@
-name: Build DarkMora Native Android APK
+name: Build Animem Uz Android APK
 
 on:
   push:
@@ -7,7 +7,7 @@ on:
 
 jobs:
   build:
-    name: Build DarkMora Release APK
+    name: Build Animem Uz Release APK
     runs-on: ubuntu-latest
 
     steps:
@@ -27,22 +27,22 @@ jobs:
 
       - name: Decode Release Keystore
         env:
-          KS_B64: ${{ secrets.DARKMORA_RELEASE_KEYSTORE_B64 }}
+          KS_B64: ${{ secrets.ANIMEM_RELEASE_KEYSTORE_B64 }}
         run: |
           if [ -n "$KS_B64" ]; then
-            echo "$KS_B64" | base64 -d > app/darkmora-release.jks
+            echo "$KS_B64" | base64 -d > app/animem-release.jks
           fi
 
       - name: Build Release APK
         env:
-          DARKMORA_STORE_FILE: darkmora-release.jks
-          DARKMORA_STORE_PASSWORD: ${{ secrets.DARKMORA_STORE_PASSWORD }}
-          DARKMORA_KEY_ALIAS: ${{ secrets.DARKMORA_KEY_ALIAS }}
-          DARKMORA_KEY_PASSWORD: ${{ secrets.DARKMORA_KEY_PASSWORD }}
+          ANIMEM_STORE_FILE: animem-release.jks
+          ANIMEM_STORE_PASSWORD: ${{ secrets.ANIMEM_STORE_PASSWORD }}
+          ANIMEM_KEY_ALIAS: ${{ secrets.ANIMEM_KEY_ALIAS }}
+          ANIMEM_KEY_PASSWORD: ${{ secrets.ANIMEM_KEY_PASSWORD }}
         run: gradle assembleRelease --stacktrace
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: DarkMora-Native-APK
+          name: Animem-Uz-APK
           path: app/build/outputs/apk/release/*.apk

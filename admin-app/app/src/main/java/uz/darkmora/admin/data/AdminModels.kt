@@ -1,4 +1,4 @@
-package uz.darkmora.admin.data
+package uz.animem.admin.data
 
 import com.google.gson.annotations.SerializedName
 

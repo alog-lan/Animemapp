@@ -1,4 +1,4 @@
-package uz.darkmora.admin.ui.screens
+package uz.animem.admin.ui.screens
 
 import android.widget.Toast
 import androidx.compose.animation.AnimatedContent
@@ -42,13 +42,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import uz.darkmora.admin.R
-import uz.darkmora.admin.network.AdminApi
-import uz.darkmora.admin.ui.components.liquidGlass
-import uz.darkmora.admin.ui.components.liquidGlassPill
-import uz.darkmora.admin.ui.components.pressBounce
-import uz.darkmora.admin.ui.components.staggeredAppear
-import uz.darkmora.admin.ui.theme.*
+import uz.animem.admin.R
+import uz.animem.admin.network.AdminApi
+import uz.animem.admin.ui.components.liquidGlass
+import uz.animem.admin.ui.components.liquidGlassPill
+import uz.animem.admin.ui.components.pressBounce
+import uz.animem.admin.ui.components.staggeredAppear
+import uz.animem.admin.ui.theme.*
 import kotlin.math.*
 
 private data class AdminParticle(
@@ -99,7 +99,7 @@ fun AdminLoginScreen(
                 .padding(horizontal = 24.dp, vertical = 18.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // Top centered Liquid Glass DarkMora Logo Squircle
+            // Top centered Liquid Glass Animem Logo Squircle
             Box(
                 modifier = Modifier
                     .staggeredAppear(0)
@@ -111,8 +111,8 @@ fun AdminLoginScreen(
                 contentAlignment = Alignment.Center
             ) {
                 Image(
-                    painter = painterResource(id = R.drawable.darkmora_logo),
-                    contentDescription = "DarkMora Admin",
+                    painter = painterResource(id = R.drawable.animem_logo),
+                    contentDescription = "Animem Admin",
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize()
                 )
@@ -128,7 +128,7 @@ fun AdminLoginScreen(
             )
 
             Text(
-                text = "DarkMora Admin",
+                text = "Animem Admin",
                 color = TextPrimary,
                 fontSize = 30.sp,
                 fontWeight = FontWeight.ExtraBold,

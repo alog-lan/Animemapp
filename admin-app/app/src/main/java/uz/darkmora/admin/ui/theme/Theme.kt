@@ -1,4 +1,4 @@
-package uz.darkmora.admin.ui.theme
+package uz.animem.admin.ui.theme
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
@@ -34,7 +34,7 @@ private val AdminDarkScheme = darkColorScheme(
 )
 
 @Composable
-fun DarkMoraAdminTheme(content: @Composable () -> Unit) {
+fun AnimemAdminTheme(content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = AdminDarkScheme,
         content = content

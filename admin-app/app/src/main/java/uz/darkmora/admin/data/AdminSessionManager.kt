@@ -1,9 +1,9 @@
-package uz.darkmora.admin.data
+package uz.animem.admin.data
 
 import android.content.Context
 
 class AdminSessionManager(context: Context) {
-    private val prefs = context.getSharedPreferences("darkmora_admin_prefs", Context.MODE_PRIVATE)
+    private val prefs = context.getSharedPreferences("animem_admin_prefs", Context.MODE_PRIVATE)
 
     fun saveToken(token: String, email: String = "", label: String = "Super Admin") {
         prefs.edit()

@@ -1,4 +1,4 @@
-package uz.darkmora.admin.ui.screens
+package uz.animem.admin.ui.screens
 
 import android.widget.Toast
 import androidx.compose.animation.AnimatedContent
@@ -44,15 +44,15 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import uz.darkmora.admin.R
-import uz.darkmora.admin.data.*
-import uz.darkmora.admin.network.AdminApi
-import uz.darkmora.admin.ui.components.PulsingOnlineDot
-import uz.darkmora.admin.ui.components.liquidGlass
-import uz.darkmora.admin.ui.components.liquidGlassPill
-import uz.darkmora.admin.ui.components.pressBounce
-import uz.darkmora.admin.ui.components.staggeredAppear
-import uz.darkmora.admin.ui.theme.*
+import uz.animem.admin.R
+import uz.animem.admin.data.*
+import uz.animem.admin.network.AdminApi
+import uz.animem.admin.ui.components.PulsingOnlineDot
+import uz.animem.admin.ui.components.liquidGlass
+import uz.animem.admin.ui.components.liquidGlassPill
+import uz.animem.admin.ui.components.pressBounce
+import uz.animem.admin.ui.components.staggeredAppear
+import uz.animem.admin.ui.theme.*
 import kotlin.math.max
 
 @Composable
@@ -188,15 +188,15 @@ fun AdminMainScreen(
                             contentAlignment = Alignment.Center
                         ) {
                             Image(
-                                painter = painterResource(id = R.drawable.darkmora_logo),
-                                contentDescription = "DarkMora Admin",
+                                painter = painterResource(id = R.drawable.animem_logo),
+                                contentDescription = "Animem Admin",
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier.fillMaxSize()
                             )
                         }
                         Column {
                             Text(
-                                "DarkMora Admin",
+                                "Animem Admin",
                                 color = TextPrimary,
                                 fontSize = 16.5.sp,
                                 fontWeight = FontWeight.ExtraBold
@@ -1308,7 +1308,7 @@ fun AdminMainScreen(
                                 ) {
                                     Text("Barcha foydalanuvchilarga bildirishnoma", color = TextPrimary, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
                                     Text(
-                                        "Bu yerdan yuborilgan xabar barcha DarkMora ilovasi foydalanuvchilariga push-bildirishnoma sifatida boradi.",
+                                        "Bu yerdan yuborilgan xabar barcha Animem ilovasi foydalanuvchilariga push-bildirishnoma sifatida boradi.",
                                         color = TextSecondary,
                                         fontSize = 12.sp,
                                         lineHeight = 17.sp

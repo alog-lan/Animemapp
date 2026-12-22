@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "DarkMoraAdmin"
+rootProject.name = "AnimemAdmin"
 include(":app")
