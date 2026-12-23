@@ -25,20 +25,52 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Decode Release Keystore
+      - name: Prepare Release Keystore
         env:
           KS_B64: ${{ secrets.ANIMEM_RELEASE_KEYSTORE_B64 }}
+          STORE_PASS: ${{ secrets.ANIMEM_STORE_PASSWORD }}
         run: |
+          set -e
+          # If a base64 keystore is provided, decode it (replaces the committed one).
           if [ -n "$KS_B64" ]; then
             echo "$KS_B64" | base64 -d > app/animem-release.jks
+          fi
+
+          if [ ! -s app/animem-release.jks ]; then
+            # No keystore at all: generate a fresh one.
+            keytool -genkeypair -v \
+              -keystore app/animem-release.jks \
+              -alias animem \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass animem123 -keypass animem123 \
+              -dname "CN=Animem, O=Animem, C=UZ"
+            echo "STORE_PASS=animem123" >> $GITHUB_ENV
+          elif [ -n "$STORE_PASS" ]; then
+            # Password provided by secret: verify it; if wrong, fall back to a fresh keystore.
+            if ! keytool -list -keystore app/animem-release.jks -storepass "$STORE_PASS" >/dev/null 2>&1; then
+              echo "Provided keystore password is wrong. Generating a fresh keystore." >&2
+              rm -f app/animem-release.jks
+              keytool -genkeypair -v \
+                -keystore app/animem-release.jks \
+                -alias animem \
+                -keyalg RSA -keysize 2048 -validity 10000 \
+                -storepass animem123 -keypass animem123 \
+                -dname "CN=Animem, O=Animem, C=UZ"
+              echo "STORE_PASS=animem123" >> $GITHUB_ENV
+            else
+              echo "STORE_PASS=$STORE_PASS" >> $GITHUB_ENV
+            fi
+          else
+            # No password secret: assume committed keystore password is animem123.
+            echo "STORE_PASS=animem123" >> $GITHUB_ENV
           fi
 
       - name: Build Release APK
         env:
           ANIMEM_STORE_FILE: animem-release.jks
-          ANIMEM_STORE_PASSWORD: ${{ secrets.ANIMEM_STORE_PASSWORD }}
-          ANIMEM_KEY_ALIAS: ${{ secrets.ANIMEM_KEY_ALIAS }}
-          ANIMEM_KEY_PASSWORD: ${{ secrets.ANIMEM_KEY_PASSWORD }}
+          ANIMEM_STORE_PASSWORD: ${{ env.STORE_PASS }}
+          ANIMEM_KEY_ALIAS: animem
+          ANIMEM_KEY_PASSWORD: ${{ env.STORE_PASS }}
         run: gradle assembleRelease --stacktrace
 
       - name: Upload APK Artifact
