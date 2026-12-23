@@ -131,16 +131,19 @@ object AnimemApi {
         val raw = rawJson(request)
         val parsed = try { gson.fromJson(raw, AuthResponse::class.java) } catch (_: Exception) { null }
         val m = mapOfJson(raw)
-        val success = (m["success"] as? Boolean) == true || (m["ok"] as? Boolean) == true
         val token = m["token"]?.toString() ?: parsed?.effectiveToken()
         val userJson = m["user"] ?: (m["data"] as? Map<*, *>)?.get("user")
+        val success = (m["success"] as? Boolean) == true || (m["ok"] as? Boolean) == true ||
+            (token != null && m["error"] == null) || (userJson != null && m["error"] == null)
         val user = try {
             if (userJson != null) gson.fromJson(gson.toJson(userJson), UserProfile::class.java) else parsed?.effectiveUser()
         } catch (_: Exception) { parsed?.effectiveUser() }
         val error = errorText(raw, parsed?.error)
+        // Agar server token/user qaytargan bo'lsa, muvaffaqiyatli deb hisoblaymiz
+        val ok = success || (!token.isNullOrBlank() && error.isNullOrBlank()) || (user != null && error.isNullOrBlank())
         return AuthResponse(
-            ok = success,
-            success = success,
+            ok = ok,
+            success = ok,
             error = error,
             message = m["message"]?.toString(),
             token = token,
@@ -171,25 +174,32 @@ object AnimemApi {
 
     private fun fetchAnimes(token: String? = null): List<Anime> {
         val raw = getRaw("$BASE_URL/animes", token)
-        val list = try {
+        val list: List<Anime> = try {
             val arr = gson.fromJson(raw, Array<Anime>::class.java)
             arr?.toList() ?: emptyList()
         } catch (_: Exception) {
-            // maybe wrapped
             try {
-                val obj = gson.fromJson(raw, CatalogResponse::class.java)
-                obj.data?.items ?: emptyList()
+                val m = mapOfJson(raw)
+                val items = m["animes"] ?: m["items"] ?: m["results"] ?: (m["data"] as? Map<*, *>)?.get("items") ?: (m["data"] as? Map<*, *>)?.get("animes")
+                if (items != null) {
+                    gson.fromJson(gson.toJson(items), Array<Anime>::class.java)?.toList() ?: emptyList()
+                } else {
+                    try {
+                        val obj = gson.fromJson(raw, CatalogResponse::class.java)
+                        obj.data?.items ?: emptyList()
+                    } catch (_: Exception) { emptyList() }
+                }
             } catch (_: Exception) { emptyList() }
         }
-        return list.map { normalizeAnime(it) }
+        return list.mapNotNull { runCatching { normalizeAnime(it) }.getOrNull() }
     }
 
     suspend fun getHome(token: String? = null): HomeResponse = withContext(Dispatchers.IO) {
-        val all = fetchAnimes(token)
-        val featured = all.filter { it.banner != null || (it.imageUrl ?: "").isNotBlank() }.take(10)
+        val all = try { fetchAnimes(token) } catch (_: Exception) { emptyList() }
+        val featured = all.filter { it.banner != null || (it.imageUrl ?: "").isNotBlank() }.take(10).ifEmpty { all.take(10) }
         val latest = all.take(24)
         val trending = all.sortedByDescending { (it.korishlar() ?: 0) }.take(24).ifEmpty { all.take(24) }
-        val top = all.sortedByDescending { (it.rating?.toString()?.toDoubleOrNull() ?: 0.0) }.take(24)
+        val top = all.sortedByDescending { (it.rating?.toString()?.toDoubleOrNull() ?: 0.0) }.take(24).ifEmpty { all.take(24) }
         HomeResponse(
             ok = true,
             data = HomeData(
@@ -313,7 +323,7 @@ object AnimemApi {
                     ok = true,
                     data = TgAuthInitData(
                         token = "$sessionId|$clientKey",
-                        botUrl = "https://t.me/Animem_uz_bot?start=$sessionId",
+                        botUrl = "https://t.me/Animem_0auth_bot?start=$sessionId",
                         expiresIn = 600
                     )
                 )

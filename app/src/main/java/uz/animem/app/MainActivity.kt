@@ -23,12 +23,12 @@ import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.ChatBubble
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.compose.material.icons.filled.PlayCircle
+import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Person
@@ -180,6 +180,9 @@ fun MainApp(
                     onDownloadsClick = {
                         navController.navigate("downloads")
                     },
+                    onFavoritesClick = {
+                        navController.navigate("favorites")
+                    },
                     onMangaClick = { navController.navigate("manga") },
                     onReelsClick = { navController.navigate("reels") },
                     onChatClick = { navController.navigate("chat") }
@@ -195,6 +198,12 @@ fun MainApp(
                 )
             }
 
+            composable("favorites") {
+                FavoritesScreen(
+                    onAnimeClick = { slug -> navController.navigate("detail/$slug") },
+                    onExploreClick = { navController.navigate("main_tabs") }
+                )
+            }
             composable("manga") {
                 MangaScreen(onMangaClick = { id -> navController.navigate("manga_detail/$id") })
             }
@@ -299,6 +308,7 @@ data class NavItem(
 fun MainTabsScreen(
     onAnimeClick: (String) -> Unit,
     onDownloadsClick: () -> Unit = {},
+    onFavoritesClick: () -> Unit = {},
     onMangaClick: () -> Unit = {},
     onReelsClick: () -> Unit = {},
     onChatClick: () -> Unit = {}
@@ -309,9 +319,9 @@ fun MainTabsScreen(
         listOf(
             NavItem("Asosiy", Icons.Filled.Home, Icons.Outlined.Home),
             NavItem("Katalog", Icons.Filled.GridView, Icons.Outlined.GridView),
-            NavItem("Sevimlilar", Icons.Filled.Bookmark, Icons.Outlined.BookmarkBorder),
-            NavItem("Profil", Icons.Filled.Person, Icons.Outlined.Person),
-            NavItem("Ko'proq", Icons.Filled.MoreVert, Icons.Filled.MoreVert)
+            NavItem("Reels", Icons.Filled.PlayCircle, Icons.Filled.PlayCircle),
+            NavItem("Chat", Icons.Filled.ChatBubble, Icons.Outlined.ChatBubbleOutline),
+            NavItem("Profil", Icons.Filled.Person, Icons.Outlined.Person)
         )
     }
 
@@ -336,7 +346,7 @@ fun MainTabsScreen(
                     onProfileClick = {
                         scope.launch {
                             pagerState.animateScrollToPage(
-                                page = 3,
+                                page = 4,
                                 animationSpec = tween(durationMillis = 480, easing = FastOutSlowInEasing)
                             )
                         }
@@ -345,33 +355,16 @@ fun MainTabsScreen(
                 1 -> CatalogScreen(
                     onAnimeClick = onAnimeClick
                 )
-                2 -> FavoritesScreen(
-                    onAnimeClick = onAnimeClick,
-                    onExploreClick = {
-                        scope.launch {
-                            pagerState.animateScrollToPage(
-                                page = 1,
-                                animationSpec = tween(durationMillis = 480, easing = FastOutSlowInEasing)
-                            )
-                        }
-                    }
+                2 -> ReelsScreen(
+                    onBackClick = {}
                 )
-                3 -> ProfileScreen(
-                    onNavigateToFavorites = {
-                        scope.launch {
-                            pagerState.animateScrollToPage(
-                                page = 2,
-                                animationSpec = tween(durationMillis = 480, easing = FastOutSlowInEasing)
-                            )
-                        }
-                    },
+                3 -> ChatScreen(
+                    onBackClick = {}
+                )
+                4 -> ProfileScreen(
+                    onNavigateToFavorites = onFavoritesClick,
                     onNavigateToDownloads = onDownloadsClick,
                     onAnimeClick = onAnimeClick
-                )
-                4 -> MoreScreen(
-                    onMangaClick = onMangaClick,
-                    onReelsClick = onReelsClick,
-                    onChatClick = onChatClick
                 )
             }
         }

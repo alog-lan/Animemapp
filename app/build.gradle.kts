@@ -12,8 +12,8 @@ android {
         applicationId = "uz.animem.app"
         minSdk = 24
         targetSdk = 35
-        versionCode = 47
-        versionName = "0.3.30"
+        versionCode = 48
+        versionName = "0.3.31"
 
         // APK hajmini kichik qilish: faqat kerakli CPU arxitekturalari
         ndk {

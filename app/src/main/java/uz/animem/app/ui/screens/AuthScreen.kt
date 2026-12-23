@@ -857,21 +857,34 @@ fun AuthDialog(
                                             scope.launch {
                                                 isVerifyingCode = true
                                                 try {
-                                                    val res = AnimemApi.register(
-                                                        regUsername.trim(),
-                                                        regPassword,
-                                                        regEmail.trim(),
-                                                        regCode.trim()
-                                                    )
-                                                    if (res.ok && res.data?.user != null) {
-                                                        val u = res.data.user!!
-                                                        val jwt = res.data.token ?: ""
-                                                        sessionManager.saveSession(jwt, u)
+                                                    // Avval kodni tekshiramiz (server verified=true qiladi)
+                                                    val verify = AnimemApi.verifyEmailCode(regEmail.trim(), regCode.trim())
+                                                    if (verify.isOk() && verify.effectiveUser() != null) {
+                                                        val u = verify.effectiveUser()!!
+                                                        sessionManager.saveSession(verify.effectiveToken() ?: "", u)
                                                         onLoginSuccess(u)
+                                                    } else if (verify.isOk()) {
+                                                        val res = AnimemApi.register(
+                                                            regUsername.trim(),
+                                                            regPassword,
+                                                            regEmail.trim(),
+                                                            regCode.trim()
+                                                        )
+                                                        if (res.isOk() && res.effectiveUser() != null) {
+                                                            val u = res.effectiveUser()!!
+                                                            sessionManager.saveSession(res.effectiveToken() ?: "", u)
+                                                            onLoginSuccess(u)
+                                                        } else {
+                                                            Toast.makeText(
+                                                                context,
+                                                                res.error ?: tr("Ro'yxatdan o'tishda xatolik", "Registration error", "Ошибка регистрации"),
+                                                                Toast.LENGTH_SHORT
+                                                            ).show()
+                                                        }
                                                     } else {
                                                         Toast.makeText(
                                                             context,
-                                                            res.error ?: tr("Kod noto'g'ri", "Invalid code", "Неверный код"),
+                                                            verify.error ?: tr("Kod noto'g'ri", "Invalid code", "Неверный код"),
                                                             Toast.LENGTH_SHORT
                                                         ).show()
                                                     }
