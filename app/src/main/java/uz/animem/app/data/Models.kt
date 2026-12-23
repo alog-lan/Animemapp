@@ -351,9 +351,17 @@ data class ChatMessage(
     val name: String? = null,
     val content: String? = null,
     val text: String? = null,
-    @SerializedName("created_at") val createdAt: Long = 0L,
-    @SerializedName("audio_url") val audioUrl: String? = null
+    @SerializedName("created_at") val createdAt: Any? = null,
+    @SerializedName("audio_url") val audioUrl: String? = null,
+    @SerializedName("image_url") val imageUrl: String? = null,
+    @SerializedName("reply_to_id") val replyToId: Long? = null,
+    @SerializedName("reply_to_name") val replyToName: String? = null,
+    @SerializedName("reply_to_content") val replyToContent: String? = null
 ) {
     fun displayText(): String = content ?: text ?: ""
     fun displayName(): String = userName ?: name ?: "Foydalanuvchi"
+    fun isImageOnly(): Boolean {
+        val t = displayText().trim()
+        return t.isNotBlank() && (t.matches(Regex("https?://\\S+\\.(gif|png|jpe?g|webp)(\\?\\S*)?", RegexOption.IGNORE_CASE)))
+    }
 }

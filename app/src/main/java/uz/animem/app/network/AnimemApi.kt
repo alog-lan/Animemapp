@@ -448,9 +448,13 @@ object AnimemApi {
         }
     }
 
-    suspend fun sendChatMessage(token: String, content: String, replyToId: Long? = null): ChatMessage = withContext(Dispatchers.IO) {
+    suspend fun sendChatMessage(token: String, content: String, replyToId: Long? = null, replyToName: String? = null, replyToContent: String? = null): ChatMessage = withContext(Dispatchers.IO) {
         val payload = mutableMapOf<String, Any?>("content" to content, "text" to content)
-        if (replyToId != null) payload["reply_to_id"] = replyToId
+        if (replyToId != null) {
+            payload["reply_to_id"] = replyToId
+            payload["reply_to_name"] = replyToName
+            payload["reply_to_content"] = replyToContent
+        }
         val body = gson.toJson(payload).toRequestBody(JSON_MEDIA)
         val req = Request.Builder().url("$BASE_URL/chat/messages")
             .addHeader("Authorization", "Bearer $token")

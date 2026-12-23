@@ -28,10 +28,14 @@ import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.VideoLibrary
+import androidx.compose.material.icons.filled.Forum
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.VideoLibrary
+import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -309,9 +313,9 @@ fun MainTabsScreen(
         listOf(
             NavItem("Asosiy", Icons.Filled.Home, Icons.Outlined.Home),
             NavItem("Katalog", Icons.Filled.GridView, Icons.Outlined.GridView),
-            NavItem("Sevimlilar", Icons.Filled.Bookmark, Icons.Outlined.BookmarkBorder),
-            NavItem("Profil", Icons.Filled.Person, Icons.Outlined.Person),
-            NavItem("Ko'proq", Icons.Filled.MoreVert, Icons.Filled.MoreVert)
+            NavItem("Reels", Icons.Filled.VideoLibrary, Icons.Outlined.VideoLibrary),
+            NavItem("Chat", Icons.Filled.Forum, Icons.Outlined.Forum),
+            NavItem("Profil", Icons.Filled.Person, Icons.Outlined.Person)
         )
     }
 
@@ -345,33 +349,14 @@ fun MainTabsScreen(
                 1 -> CatalogScreen(
                     onAnimeClick = onAnimeClick
                 )
-                2 -> FavoritesScreen(
-                    onAnimeClick = onAnimeClick,
-                    onExploreClick = {
-                        scope.launch {
-                            pagerState.animateScrollToPage(
-                                page = 1,
-                                animationSpec = tween(durationMillis = 480, easing = FastOutSlowInEasing)
-                            )
-                        }
-                    }
-                )
-                3 -> ProfileScreen(
+                2 -> ReelsScreen()
+                3 -> ChatScreen()
+                4 -> ProfileScreen(
                     onNavigateToFavorites = {
-                        scope.launch {
-                            pagerState.animateScrollToPage(
-                                page = 2,
-                                animationSpec = tween(durationMillis = 480, easing = FastOutSlowInEasing)
-                            )
-                        }
+                        // Favorites now live inside Profile; keep hook for compatibility
                     },
                     onNavigateToDownloads = onDownloadsClick,
                     onAnimeClick = onAnimeClick
-                )
-                4 -> MoreScreen(
-                    onMangaClick = onMangaClick,
-                    onReelsClick = onReelsClick,
-                    onChatClick = onChatClick
                 )
             }
         }

@@ -84,6 +84,7 @@ fun ProfileScreen(
     var showAboutDialog by remember { mutableStateOf(false) }
     var showHelpDialog by remember { mutableStateOf(false) }
     var showUpdateDialog by remember { mutableStateOf(false) }
+    var showFavorites by remember { mutableStateOf(false) }
 
     var updateInfo by remember { mutableStateOf<UpdateInfo?>(null) }
     var isCheckingUpdate by remember { mutableStateOf(false) }
@@ -442,7 +443,7 @@ fun ProfileScreen(
                 icon = Icons.Outlined.CalendarMonth,
                 title = tr("Sevimlilar ro'yxati", "Appointments & Favorites", "Избранное"),
                 trailingText = "${sessionManager.getFavorites().size} ${tr("ta", "items", "шт.")}",
-                onClick = onNavigateToFavorites
+                onClick = { showFavorites = true }
             )
             ProfileRowDivider()
 
@@ -784,6 +785,46 @@ fun ProfileScreen(
             },
             onDismiss = { showNotificationsDialog = false }
         )
+    }
+
+    // Favorites (moved from bottom nav)
+    if (showFavorites) {
+        Dialog(onDismissRequest = { showFavorites = false }) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(BgDark)
+            ) {
+                Column(Modifier.fillMaxSize()) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .statusBarsPadding()
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        IconButton(onClick = { showFavorites = false }) {
+                            Icon(Icons.Default.ArrowBack, contentDescription = "Orqaga", tint = TextPrimary)
+                        }
+                        Text(
+                            text = tr("Sevimlilar", "Favorites", "Избранное"),
+                            color = TextPrimary,
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                    Box(Modifier.fillMaxSize()) {
+                        FavoritesScreen(
+                            onAnimeClick = { slug ->
+                                showFavorites = false
+                                onAnimeClick(slug)
+                            },
+                            onExploreClick = { showFavorites = false }
+                        )
+                    }
+                }
+            }
+        }
     }
 
     // 4. Theme Switcher Dialog (Dark / Light)
