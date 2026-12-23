@@ -353,7 +353,7 @@ data class ReelItem(
     fun getId(): String = id?.toString() ?: ""
     fun displayTitle(): String = listOfNotNull(title, caption, description)
         .firstOrNull { it.isNotBlank() } ?: "Animem Reels"
-    fun getVideo(): String = videoUrl ?: streamUrl ?: ""
+    fun getVideo(): String = videoUrl ?: ""
     fun getPoster(): String = thumbnail ?: ""
     fun likes(): Int = (likesCount as? Number)?.toInt() ?: likesCount?.toString()?.toIntOrNull() ?: 0
     fun views(): Int = (viewsCount as? Number)?.toInt() ?: viewsCount?.toString()?.toIntOrNull() ?: 0

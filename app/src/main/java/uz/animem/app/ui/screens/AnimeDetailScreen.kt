@@ -1223,7 +1223,7 @@ private fun MinimalCommentRow(comment: AnimeComment) {
                     modifier = Modifier.weight(1f)
                 )
                 Text(
-                    text = formatRelativeTime(comment.createdAt),
+                    text = formatRelativeTime((comment.createdAt as? Number)?.toLong() ?: 0L),
                     color = TextDim,
                     fontSize = 11.sp
                 )
