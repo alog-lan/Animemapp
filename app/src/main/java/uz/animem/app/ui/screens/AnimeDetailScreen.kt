@@ -954,7 +954,20 @@ fun AnimeDetailScreen(
                                     .border(0.8.dp, CardBorder, RoundedCornerShape(20.dp))
                             ) {
                                 comments.forEachIndexed { idx, c ->
-                                    MinimalCommentRow(comment = c)
+                                    MinimalCommentRow(
+                                        comment = c,
+                                        onLike = {
+                                            val tok = sessionManager.getToken()
+                                            if (!tok.isNullOrBlank()) {
+                                                scope.launch {
+                                                    AnimemApi.likeComment(tok, c.id)
+                                                    // refresh comments
+                                                    val cRes = AnimemApi.getComments(anime!!.id, 60)
+                                                    comments = cRes.data?.comments ?: emptyList()
+                                                }
+                                            }
+                                        }
+                                    )
                                     if (idx < comments.lastIndex) {
                                         HorizontalDivider(
                                             modifier = Modifier.padding(horizontal = 16.dp),
@@ -1168,7 +1181,11 @@ private fun MinimalPillTab(
 }
 
 @Composable
-private fun MinimalCommentRow(comment: AnimeComment) {
+private fun MinimalCommentRow(
+    comment: AnimeComment,
+    onLike: () -> Unit = {},
+    onReply: () -> Unit = {}
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -1235,6 +1252,50 @@ private fun MinimalCommentRow(comment: AnimeComment) {
                 fontSize = 13.sp,
                 lineHeight = 19.sp
             )
+
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(top = 2.dp)
+            ) {
+                Text(
+                    text = "👍 ${comment.likes}",
+                    color = TextDim,
+                    fontSize = 11.sp,
+                    modifier = Modifier.bounceClick { onLike() }
+                )
+                Text(
+                    text = tr("Javob", "Reply", "Ответить"),
+                    color = TextDim,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.bounceClick { onReply() }
+                )
+            }
+
+            val replies = comment.replies.orEmpty()
+            if (replies.isNotEmpty()) {
+                Column(
+                    modifier = Modifier.padding(top = 6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    replies.take(3).forEach { r ->
+                        Column {
+                            Text(
+                                text = r.username,
+                                color = TextPrimary,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text(
+                                text = r.text,
+                                color = TextMuted,
+                                fontSize = 12.sp
+                            )
+                        }
+                    }
+                }
+            }
         }
     }
 }

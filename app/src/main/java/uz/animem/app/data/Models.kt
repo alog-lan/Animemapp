@@ -209,6 +209,15 @@ data class ToggleBookmarkResponse(
     val data: ToggleBookmarkData? = null
 )
 
+data class AnimeCommentReply(
+    val id: Any? = null,
+    @SerializedName("user_id") val userId: Long? = null,
+    @SerializedName(value = "username", alternate = ["user_name"]) val username: String = "Foydalanuvchi",
+    @SerializedName(value = "photo_url", alternate = ["user_avatar", "avatar_url"]) val photoUrl: String? = null,
+    @SerializedName(value = "text", alternate = ["content"]) val text: String = "",
+    @SerializedName("created_at") val createdAt: Any? = null
+)
+
 data class AnimeComment(
     val id: Int = 0,
     @SerializedName("anime_id") val animeId: Int = 0,
@@ -216,7 +225,12 @@ data class AnimeComment(
     @SerializedName(value = "username", alternate = ["user_name"]) val username: String = "Foydalanuvchi",
     @SerializedName(value = "photo_url", alternate = ["user_avatar", "avatar_url"]) val photoUrl: String? = null,
     @SerializedName(value = "text", alternate = ["content"]) val text: String = "",
-    @SerializedName("created_at") val createdAt: Any? = null
+    @SerializedName("created_at") val createdAt: Any? = null,
+    val likes: Int = 0,
+    val dislikes: Int = 0,
+    @SerializedName("liked_users") val likedUsers: List<Any>? = emptyList(),
+    @SerializedName("disliked_users") val dislikedUsers: List<Any>? = emptyList(),
+    val replies: List<AnimeCommentReply>? = emptyList()
 )
 
 data class CommentsData(
@@ -361,6 +375,18 @@ data class ReelItem(
     fun author(): String = userName?.takeIf { it.isNotBlank() } ?: "Animem"
 }
 
+data class ReelComment(
+    val id: Any? = null,
+    @SerializedName("user_name") val userName: String? = null,
+    @SerializedName("user_avatar") val userAvatar: String? = null,
+    val comment: String? = null,
+    @SerializedName("created_at") val createdAt: Any? = null
+) {
+    fun getId(): String = id?.toString() ?: ""
+    fun text(): String = comment ?: ""
+    fun name(): String = userName ?: "Foydalanuvchi"
+}
+
 data class ReelLikeResult(
     val ok: Boolean = false,
     val liked: Boolean = false,
@@ -378,7 +404,11 @@ data class ChatMessage(
     val text: String? = null,
     @SerializedName("created_at") val createdAt: Any? = null,
     @SerializedName("audio_url") val audioUrl: String? = null,
-    @SerializedName("msg_type") val msgType: String? = null
+    @SerializedName("msg_type") val msgType: String? = null,
+    @SerializedName("reply_to_id") val replyToId: Any? = null,
+    @SerializedName("reply_to_name") val replyToName: String? = null,
+    @SerializedName("reply_to_content") val replyToContent: String? = null,
+    val reactions: Map<String, List<String>>? = null
 ) {
     fun displayText(): String = content ?: text ?: ""
     fun displayName(): String = userName ?: name ?: "Foydalanuvchi"

@@ -38,6 +38,14 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="animem.uz" android:pathPrefix="/anime/" />
             </intent-filter>
+
+            <!-- Deep linking for Telegram auth return -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="animem.uz" android:pathPrefix="/app-login" />
+            </intent-filter>
         </activity>
 
         <service

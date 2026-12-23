@@ -53,6 +53,7 @@ import androidx.core.view.WindowCompat
 import androidx.navigation.NavType
 import androidx.navigation.compose.*
 import androidx.navigation.navArgument
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import uz.animem.app.data.UpdateInfo
 import uz.animem.app.data.UserSessionManager
@@ -67,6 +68,8 @@ import kotlin.math.roundToInt
 
 class MainActivity : ComponentActivity() {
     private var pendingTargetSlug by mutableStateOf<String?>(null)
+    private var pendingAuthSession by mutableStateOf<String?>(null)
+    private var pendingAuthKey by mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -75,6 +78,10 @@ class MainActivity : ComponentActivity() {
         AppThemeState.language = sessionManager.getLanguage()
 
         pendingTargetSlug = extractTargetSlug(intent)
+        extractAuthSession(intent)?.let { (sid, key) ->
+            pendingAuthSession = sid
+            pendingAuthKey = key
+        }
         AnimemNotificationHelper.schedulePeriodicCheck(this)
 
         WindowCompat.setDecorFitsSystemWindows(window, false)
@@ -82,7 +89,10 @@ class MainActivity : ComponentActivity() {
             AnimemTheme(isDarkTheme = AppThemeState.isDark) {
                 MainApp(
                     initialTargetSlug = pendingTargetSlug,
-                    onTargetSlugConsumed = { pendingTargetSlug = null }
+                    onTargetSlugConsumed = { pendingTargetSlug = null },
+                    initialAuthSession = pendingAuthSession,
+                    initialAuthKey = pendingAuthKey,
+                    onAuthSessionConsumed = { pendingAuthSession = null; pendingAuthKey = null }
                 )
             }
         }
@@ -93,6 +103,10 @@ class MainActivity : ComponentActivity() {
         val slug = extractTargetSlug(intent)
         if (!slug.isNullOrBlank()) {
             pendingTargetSlug = slug
+        }
+        extractAuthSession(intent)?.let { (sid, key) ->
+            pendingAuthSession = sid
+            pendingAuthKey = key
         }
     }
 
@@ -110,12 +124,26 @@ class MainActivity : ComponentActivity() {
         }
         return null
     }
+
+    private fun extractAuthSession(intent: Intent?): Pair<String, String>? {
+        val uri = intent?.data ?: return null
+        val host = uri.host?.lowercase() ?: return null
+        if (host != "animem.uz" && host != "www.animem.uz") return null
+        if (uri.path?.startsWith("/app-login") != true) return null
+        val sid = uri.getQueryParameter("session")?.trim()
+        val key = uri.getQueryParameter("key")?.trim().orEmpty()
+        if (sid.isNullOrBlank()) return null
+        return sid to key
+    }
 }
 
 @Composable
 fun MainApp(
     initialTargetSlug: String? = null,
-    onTargetSlugConsumed: () -> Unit = {}
+    onTargetSlugConsumed: () -> Unit = {},
+    initialAuthSession: String? = null,
+    initialAuthKey: String? = null,
+    onAuthSessionConsumed: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val sessionManager = remember { UserSessionManager(context) }
@@ -159,6 +187,34 @@ fun MainApp(
             showIntroOverlay = false
             navController.navigate("detail/$initialTargetSlug")
             onTargetSlugConsumed()
+        }
+    }
+
+    var pendingAuthSessionState by remember { mutableStateOf(initialAuthSession) }
+    var pendingAuthKeyState by remember { mutableStateOf(initialAuthKey) }
+    LaunchedEffect(initialAuthSession, initialAuthKey) {
+        pendingAuthSessionState = initialAuthSession
+        pendingAuthKeyState = initialAuthKey
+    }
+    LaunchedEffect(pendingAuthSessionState, pendingAuthKeyState) {
+        val sid = pendingAuthSessionState ?: return@LaunchedEffect
+        val key = pendingAuthKeyState.orEmpty()
+        val token = "$sid|$key"
+        var attempts = 0
+        while (attempts < 60) {
+            attempts++
+            delay(2000)
+            try {
+                val res = AnimemApi.pollTelegramAuth(token)
+                if (res.ok && res.status == "confirmed" && res.data?.user != null) {
+                    val u = res.data.user!!
+                    val jwt = res.data.token ?: ""
+                    sessionManager.saveSession(jwt, u)
+                    onAuthSessionConsumed()
+                    pendingAuthSessionState = null
+                    break
+                }
+            } catch (_: Exception) {}
         }
     }
 

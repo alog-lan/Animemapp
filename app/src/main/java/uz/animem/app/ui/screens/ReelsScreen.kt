@@ -12,6 +12,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
@@ -23,8 +25,12 @@ import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Upload
+import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material3.*
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,6 +44,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
@@ -49,6 +56,7 @@ import androidx.media3.ui.PlayerView
 import coil.compose.AsyncImage
 import kotlinx.coroutines.launch
 import uz.animem.app.R
+import uz.animem.app.data.ReelComment
 import uz.animem.app.data.ReelItem
 import uz.animem.app.data.UserSessionManager
 import uz.animem.app.network.AnimemApi
@@ -66,6 +74,10 @@ fun ReelsScreen(onBackClick: () -> Unit = {}) {
     var loading by remember { mutableStateOf(true) }
     var uploading by remember { mutableStateOf(false) }
     var errorText by remember { mutableStateOf<String?>(null) }
+    var commentReel by remember { mutableStateOf<ReelItem?>(null) }
+    var reelComments by remember { mutableStateOf<List<ReelComment>>(emptyList()) }
+    var reelCommentDraft by remember { mutableStateOf("") }
+    var loadingReelComments by remember { mutableStateOf(false) }
 
     fun load() {
         scope.launch {
@@ -181,6 +193,14 @@ fun ReelsScreen(onBackClick: () -> Unit = {}) {
                         }
                     },
                     onShare = { shareReel(context, reel) },
+                    onComment = {
+                        commentReel = reel
+                        loadingReelComments = true
+                        scope.launch {
+                            reelComments = AnimemApi.getReelComments(reel.getId())
+                            loadingReelComments = false
+                        }
+                    },
                     onView = {
                         scope.launch {
                             try { AnimemApi.viewReel(reel.getId()) } catch (_: Exception) {}
@@ -260,6 +280,94 @@ fun ReelsScreen(onBackClick: () -> Unit = {}) {
             }
         }
     }
+     // ---- Izohlar dialogi ----
+     if (commentReel != null) {
+         val r = commentReel!!
+         Dialog(onDismissRequest = { commentReel = null }) {
+             Column(
+                 modifier = Modifier
+                     .fillMaxWidth()
+                     .clip(RoundedCornerShape(20.dp))
+                     .background(BgSurface)
+                     .padding(16.dp)
+             ) {
+                 Text(
+                     text = tr("Izohlar", "Comments", "Комментарии"),
+                     color = TextPrimary,
+                     fontSize = 16.sp,
+                     fontWeight = FontWeight.Bold
+                 )
+                 Spacer(Modifier.height(8.dp))
+                 if (loadingReelComments) {
+                     CircularProgressIndicator(modifier = Modifier.size(24.dp))
+                 } else {
+                     LazyColumn(
+                         modifier = Modifier
+                             .fillMaxWidth()
+                             .heightIn(max = 320.dp),
+                         verticalArrangement = Arrangement.spacedBy(8.dp)
+                     ) {
+                         items(reelComments) { c ->
+                             Column(modifier = Modifier.fillMaxWidth()) {
+                                 Text(
+                                     text = c.name(),
+                                     color = TextPrimary,
+                                     fontSize = 12.sp,
+                                     fontWeight = FontWeight.SemiBold
+                                 )
+                                 Text(
+                                     text = c.text(),
+                                     color = TextMuted,
+                                     fontSize = 13.sp
+                                 )
+                             }
+                         }
+                     }
+                 }
+                 Spacer(Modifier.height(8.dp))
+                 Row(
+                     verticalAlignment = Alignment.CenterVertically,
+                     horizontalArrangement = Arrangement.spacedBy(8.dp)
+                 ) {
+                     OutlinedTextField(
+                         value = reelCommentDraft,
+                         onValueChange = { reelCommentDraft = it.take(300) },
+                         modifier = Modifier.weight(1f),
+                         placeholder = { Text("Izoh yozing...", color = TextMuted, fontSize = 13.sp) },
+                         maxLines = 3,
+                         shape = RoundedCornerShape(18.dp)
+                     )
+                     Box(
+                         modifier = Modifier
+                             .size(40.dp)
+                             .bounceClick {
+                                 val t = sessionManager.getToken()
+                                 if (t.isNullOrBlank() || reelCommentDraft.isBlank()) return@bounceClick
+                                 scope.launch {
+                                     val c = AnimemApi.addReelComment(t, r.getId(), reelCommentDraft.trim())
+                                     if (c != null) {
+                                         reelComments = reelComments + c
+                                         reelCommentDraft = ""
+                                     }
+                                 }
+                             }
+                             .clip(CircleShape)
+                             .background(TextPrimary),
+                         contentAlignment = Alignment.Center
+                     ) {
+                         Icon(
+                             imageVector = Icons.AutoMirrored.Filled.Send,
+                             contentDescription = "Yuborish",
+                             tint = BgSurface,
+                             modifier = Modifier.size(16.dp)
+                         )
+                                   }
+          }
+      }
+  }
+
+ }
+
 }
 
 @OptIn(UnstableApi::class)
@@ -269,6 +377,7 @@ private fun ReelPage(
     isActive: Boolean,
     onLike: () -> Unit,
     onShare: () -> Unit,
+    onComment: () -> Unit,
     onView: () -> Unit
 ) {
     val context = LocalContext.current
@@ -384,7 +493,7 @@ private fun ReelPage(
                     )
                 )
                 .navigationBarsPadding()
-                .padding(start = 16.dp, end = 86.dp, top = 60.dp, bottom = 24.dp),
+                .padding(start = 16.dp, end = 86.dp, top = 60.dp, bottom = 96.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Row(
@@ -455,7 +564,7 @@ private fun ReelPage(
             modifier = Modifier
                 .align(Alignment.CenterEnd)
                 .navigationBarsPadding()
-                .padding(end = 14.dp, bottom = 40.dp),
+                .padding(end = 14.dp, bottom = 120.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
@@ -494,11 +603,30 @@ private fun ReelPage(
                     fontWeight = FontWeight.SemiBold
                 )
             }
-        }
-    }
-}
 
-private fun shareReel(context: Context, reel: ReelItem) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.bounceClick { onComment() }
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.ChatBubbleOutline,
+                    contentDescription = "Izoh",
+                    tint = Color.White,
+                    modifier = Modifier.size(28.dp)
+                )
+                Text(
+                    text = "${reel.comments()}",
+                    color = Color.White,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+                        }
+         }
+           }
+      
+ }
+
+ private fun shareReel(context: Context, reel: ReelItem) {
     val link = reel.getVideo().ifBlank { "https://animem.uz" }
     val text = "${reel.displayTitle()}\n\nAnimem.uz ilovasida ko'ring: https://animem.uz\n$link"
     val intent = Intent(Intent.ACTION_SEND).apply {

@@ -470,6 +470,35 @@ object AnimemApi {
         }
     }
 
+    suspend fun likeComment(token: String, commentId: Int): Boolean = withContext(Dispatchers.IO) {
+        try {
+            val req = Request.Builder().url("$BASE_URL/comments/$commentId/like")
+                .addHeader("Authorization", "Bearer $token")
+                .post("".toRequestBody(JSON_MEDIA)).build()
+            client.newCall(req).execute().use { it.isSuccessful }
+        } catch (_: Exception) { false }
+    }
+
+    suspend fun dislikeComment(token: String, commentId: Int): Boolean = withContext(Dispatchers.IO) {
+        try {
+            val req = Request.Builder().url("$BASE_URL/comments/$commentId/dislike")
+                .addHeader("Authorization", "Bearer $token")
+                .post("".toRequestBody(JSON_MEDIA)).build()
+            client.newCall(req).execute().use { it.isSuccessful }
+        } catch (_: Exception) { false }
+    }
+
+    suspend fun replyComment(token: String, commentId: Int, text: String): AnimeCommentReply? = withContext(Dispatchers.IO) {
+        try {
+            val body = gson.toJson(mapOf("content" to text)).toRequestBody(JSON_MEDIA)
+            val req = Request.Builder().url("$BASE_URL/comments/$commentId/reply")
+                .addHeader("Authorization", "Bearer $token")
+                .post(body).build()
+            val raw = client.newCall(req).execute().use { it.body?.string()?.trim().orEmpty() }
+            gson.fromJson(raw, AnimeCommentReply::class.java)
+        } catch (_: Exception) { null }
+    }
+
     // --- APP VERSION / UPDATE ---
     suspend fun checkUpdate(token: String? = null): CheckUpdateResponse = withContext(Dispatchers.IO) {
         val builder = Request.Builder().url("$BASE_URL/app/version")
@@ -562,6 +591,32 @@ object AnimemApi {
         }
     }
 
+    suspend fun getReelComments(reelId: String): List<ReelComment> = withContext(Dispatchers.IO) {
+        try {
+            val raw = getRaw("$BASE_URL/reels/${enc(reelId)}/comments")
+            val m = mapOfJson(raw)
+            val items = m["comments"] ?: m["data"]
+            if (items != null) {
+                gson.fromJson(gson.toJson(items), Array<ReelComment>::class.java)?.toList() ?: emptyList()
+            } else {
+                gson.fromJson(raw, Array<ReelComment>::class.java)?.toList() ?: emptyList()
+            }
+        } catch (_: Exception) { emptyList() }
+    }
+
+    suspend fun addReelComment(token: String, reelId: String, comment: String): ReelComment? = withContext(Dispatchers.IO) {
+        try {
+            val body = gson.toJson(mapOf("comment" to comment)).toRequestBody(JSON_MEDIA)
+            val req = Request.Builder().url("$BASE_URL/reels/${enc(reelId)}/comments")
+                .addHeader("Authorization", "Bearer $token")
+                .post(body).build()
+            val raw = rawJson(req)
+            val m = mapOfJson(raw)
+            val c = m["comment"] ?: m["data"]
+            if (c != null) gson.fromJson(gson.toJson(c), ReelComment::class.java) else null
+        } catch (_: Exception) { null }
+    }
+
     suspend fun viewReel(reelId: String): Unit = withContext(Dispatchers.IO) {
         try {
             val req = Request.Builder().url("$BASE_URL/reels/${enc(reelId)}/view")
@@ -599,6 +654,16 @@ object AnimemApi {
             } catch (_: Exception) { emptyList() }
         }
         list.map { it.copy(userAvatar = normalizeImage(it.userAvatar)) }
+    }
+
+    suspend fun reactChatMessage(token: String, messageId: Long, emoji: String): Boolean = withContext(Dispatchers.IO) {
+        try {
+            val body = gson.toJson(mapOf("emoji" to emoji)).toRequestBody(JSON_MEDIA)
+            val req = Request.Builder().url("$BASE_URL/chat/messages/$messageId/reaction")
+                .addHeader("Authorization", "Bearer $token")
+                .post(body).build()
+            client.newCall(req).execute().use { it.isSuccessful }
+        } catch (_: Exception) { false }
     }
 
     suspend fun sendChatMessage(token: String, content: String, replyToId: Long? = null): ChatMessage = withContext(Dispatchers.IO) {

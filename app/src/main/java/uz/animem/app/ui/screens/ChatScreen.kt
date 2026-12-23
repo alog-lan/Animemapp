@@ -25,6 +25,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -49,6 +50,9 @@ fun ChatScreen(onBackClick: () -> Unit = {}) {
 
     var messages by remember { mutableStateOf<List<ChatMessage>>(emptyList()) }
     var input by remember { mutableStateOf("") }
+    var replyTo by remember { mutableStateOf<ChatMessage?>(null) }
+    var showGifDialog by remember { mutableStateOf(false) }
+    var gifUrl by remember { mutableStateOf("") }
     var loading by remember { mutableStateOf(true) }
     var sending by remember { mutableStateOf(false) }
     var errorText by remember { mutableStateOf<String?>(null) }
@@ -96,9 +100,10 @@ fun ChatScreen(onBackClick: () -> Unit = {}) {
         scope.launch {
             sending = true
             try {
-                val msg = AnimemApi.sendChatMessage(t, text)
+                val msg = AnimemApi.sendChatMessage(t, text, replyTo?.id)
                 messages = (messages + msg).distinctBy { it.id }
                 input = ""
+                replyTo = null
                 errorText = null
                 keyboard?.hide()
             } catch (e: Exception) {
@@ -198,7 +203,18 @@ fun ChatScreen(onBackClick: () -> Unit = {}) {
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     items(messages, key = { it.id }) { message ->
-                        ChatBubble(message)
+                        ChatBubble(
+                            message = message,
+                            onReply = { replyTo = message },
+                            onReact = { emoji ->
+                                val t = token
+                                if (!t.isNullOrBlank()) {
+                                    scope.launch {
+                                        AnimemApi.reactChatMessage(t, message.id, emoji)
+                                    }
+                                }
+                            }
+                        )
                     }
                 }
             }
@@ -210,12 +226,38 @@ fun ChatScreen(onBackClick: () -> Unit = {}) {
                 .fillMaxWidth()
                 .imePadding()
                 .navigationBarsPadding()
-                .padding(horizontal = 12.dp, vertical = 10.dp),
+                .padding(horizontal = 12.dp, vertical = 10.dp)
+                .padding(bottom = 72.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            OutlinedTextField(
-                value = input,
+            Column(modifier = Modifier.weight(1f)) {
+                if (replyTo != null) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = "↩ ${replyTo!!.displayName()}: ${replyTo!!.displayText().take(40)}",
+                            color = TextMuted,
+                            fontSize = 11.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Text(
+                            text = "✕",
+                            color = TextMuted,
+                            fontSize = 12.sp,
+                            modifier = Modifier.bounceClick { replyTo = null }
+                        )
+                    }
+                }
+                OutlinedTextField(
+                    value = input,
                 onValueChange = { input = it.take(600) },
                 modifier = Modifier.weight(1f),
                 placeholder = {
@@ -239,6 +281,18 @@ fun ChatScreen(onBackClick: () -> Unit = {}) {
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
                 keyboardActions = KeyboardActions(onSend = { send() })
             )
+            }
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .bounceClick { showGifDialog = true }
+                    .clip(CircleShape)
+                    .background(BgCard)
+                    .border(0.8.dp, CardBorder, CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(text = "GIF", color = TextMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+            }
             Box(
                 modifier = Modifier
                     .size(46.dp)
@@ -269,10 +323,49 @@ fun ChatScreen(onBackClick: () -> Unit = {}) {
             }
         }
     }
+
+    if (showGifDialog) {
+        androidx.compose.ui.window.Dialog(onDismissRequest = { showGifDialog = false }) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(BgSurface)
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Text(text = "GIF yuborish", color = TextPrimary, fontWeight = FontWeight.Bold)
+                OutlinedTextField(
+                    value = gifUrl,
+                    onValueChange = { gifUrl = it },
+                    placeholder = { Text("GIF URL", color = TextMuted) },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("Bekor", color = TextMuted, modifier = Modifier.bounceClick { showGifDialog = false })
+                    Text("Yuborish", color = TextPrimary, fontWeight = FontWeight.SemiBold, modifier = Modifier.bounceClick {
+                        val t = token
+                        val g = gifUrl.trim()
+                        if (!t.isNullOrBlank() && g.isNotBlank()) {
+                            scope.launch {
+                                try {
+                                    val msg = AnimemApi.sendChatMessage(t, "[gif]$g[/gif]")
+                                    messages = (messages + msg).distinctBy { it.id }
+                                    gifUrl = ""
+                                    showGifDialog = false
+                                } catch (_: Exception) {}
+                            }
+                        }
+                    })
+                }
+            }
+        }
+    }
 }
 
 @Composable
-private fun ChatBubble(message: ChatMessage) {
+private fun ChatBubble(message: ChatMessage, onReply: () -> Unit = {}, onReact: (String) -> Unit = {}) {
     val gif = message.gifUrl()
     val image = if (gif == null) message.imageUrl() else null
     val text = message.displayText()
@@ -325,9 +418,36 @@ private fun ChatBubble(message: ChatMessage) {
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1
             )
+            if (!message.replyToContent.isNullOrBlank()) {
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = "↩ ${message.replyToName ?: ""}: ${message.replyToContent}",
+                    color = TextMuted,
+                    fontSize = 11.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
             if (text.isNotBlank()) {
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(text = text, color = TextPrimary, fontSize = 13.5.sp)
+            }
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.padding(top = 4.dp)
+            ) {
+                Text(
+                    text = "↩",
+                    color = TextMuted,
+                    fontSize = 12.sp,
+                    modifier = Modifier.bounceClick { onReply() }
+                )
+                Text(
+                    text = "👍",
+                    color = TextMuted,
+                    fontSize = 12.sp,
+                    modifier = Modifier.bounceClick { onReact("👍") }
+                )
             }
             if (gif != null || image != null) {
                 Spacer(modifier = Modifier.height(6.dp))
