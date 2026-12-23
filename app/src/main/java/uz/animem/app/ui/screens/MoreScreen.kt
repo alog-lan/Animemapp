@@ -19,5 +19,3 @@ fun MoreScreen(
         Button(onClick = onChatClick, modifier = Modifier.fillMaxWidth()) { Text("Chat") }
     }
 }
-EOF
-echo done

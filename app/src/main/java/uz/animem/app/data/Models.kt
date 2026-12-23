@@ -29,8 +29,6 @@ data class Anime(
     @SerializedName("qismlar_soni") val qismlarSoni: Any? = null,
     @SerializedName("mal_id") val malId: Int? = null,
     @SerializedName(value = "korishlar", alternate = ["views", "view_count"]) val korishlar: Any? = null,
-    @SerializedName(value = "episodes_count", alternate = ["ep_count"]) val episodesCount: Any? = null,
-    @SerializedName(value = "qismlar_soni", alternate = ["episodes_count", "ep_count"]) val qismlarSoni: Any? = null
 ) {
     fun korishlar(): Int? = (korishlar as? Number)?.toInt() ?: korishlar?.toString()?.toIntOrNull()
     fun displayTitle(): String = title ?: nom ?: "Nomsiz anime"

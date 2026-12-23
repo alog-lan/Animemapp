@@ -130,5 +130,3 @@ private fun uriToFile(context: Context, uri: Uri): File? {
         file
     } catch (_: Exception) { null }
 }
-EOF
-echo done

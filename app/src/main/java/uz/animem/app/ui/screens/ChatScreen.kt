@@ -78,5 +78,3 @@ fun ChatScreen() {
         }
     }
 }
-EOF
-echo done

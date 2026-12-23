@@ -118,5 +118,3 @@ fun MangaDetailScreen(
         }
     }
 }
-EOF
-echo done
