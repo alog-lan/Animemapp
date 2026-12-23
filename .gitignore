@@ -10,6 +10,8 @@ local.properties
 build/
 app/build/
 admin-app/.gradle/
+release_apk/
+app/src/main/assets/themes/ambient_backdrop_*.png
 admin-app/build/
 admin-app/app/build/
 .idea/
